@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Trading Journal{% endblock %}
+
+{% block content %}
+<div class="page-grid">
+  <section class="card calendar-card">
+    <div class="calendar-card__header">
+      <button id="cal-prev" class="btn btn--ghost" aria-label="Previous month">&larr;</button>
+      <h2 id="cal-title">&nbsp;</h2>
+      <button id="cal-next" class="btn btn--ghost" aria-label="Next month">&rarr;</button>
+    </div>
+    <div class="calendar-weekdays">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div class="calendar-grid" id="calendar-days"></div>
+    <div class="calendar-legend">
+      <span class="legend-swatch legend-swatch--pos"></span> Profit
+      <span class="legend-swatch legend-swatch--neg"></span> Loss
+      <span class="legend-swatch legend-swatch--neutral"></span> No trades
+    </div>
+  </section>
+
+  <section class="card stats-card">
+    <div class="stats-card__header">
+      <h2>Statistics</h2>
+      <div class="stats-controls">
+      <div class="period-toggle" id="period-toggle" role="tablist" aria-label="Statistics period">
+        <button data-period="week" role="tab">Week</button>
+        <button data-period="month" role="tab" class="is-active" aria-selected="true">Month</button>
+        <button data-period="year" role="tab">Year</button>
+        <button data-period="all" role="tab">All</button>
+      </div>
+      <div class="period-toggle instrument-toggle" id="instrument-toggle" role="tablist" aria-label="Instrument type">
+        <button data-instrument="all" role="tab" class="is-active" aria-selected="true">All</button>
+        <button data-instrument="stock" role="tab">Stocks</button>
+        <button data-instrument="futures" role="tab">Futures</button>
+        <button data-instrument="option" role="tab">Options</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="stat-tiles">
+      <div class="stat-tile" id="capital-balance-tile">
+        <span class="stat-tile__label">Current Balance</span>
+        <span class="stat-tile__value" id="stat-balance">&mdash;</span>
+        <button type="button" id="edit-capital-btn" class="link-btn">edit starting capital</button>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-tile__label">Period P&amp;L</span>
+        <span class="stat-tile__value" id="stat-pnl">&mdash;</span>
+      </div>
+      <div class="stat-tile" id="growth-tile">
+        <span class="stat-tile__label">Growth</span>
+        <span class="stat-tile__value" id="stat-growth">&mdash;</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-tile__label">Win Rate</span>
+        <span class="stat-tile__value" id="stat-winrate">&mdash;</span>
+        <span class="stat-tile__sub" id="stat-winloss"></span>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-block" id="equity-chart-block">
+        <h3>Equity Curve</h3>
+        <div id="equity-chart" class="chart-container"></div>
+      </div>
+      <div class="chart-block">
+        <h3>Win Rate by Hour of Day</h3>
+        <div id="hourly-chart" class="chart-container"></div>
+      </div>
+      <div class="chart-block">
+        <h3>Average Win vs. Average Loss</h3>
+        <div id="gainloss-chart" class="chart-container"></div>
+      </div>
+      <div class="chart-block hidden" id="gainloss-per-share-chart-block">
+        <h3>Average Win vs. Average Loss per Share</h3>
+        <div id="gainloss-per-share-chart" class="chart-container"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="capital-dialog" class="dialog-overlay hidden">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="capital-dialog-title">
+    <h3 id="capital-dialog-title">Edit Starting Capital</h3>
+    <label for="capital-input">Starting capital ($)</label>
+    <input type="number" id="capital-input" min="0.01" step="0.01" inputmode="decimal">
+    <p id="capital-error" class="form-errors hidden"></p>
+    <div class="dialog__actions">
+      <button type="button" id="capital-cancel" class="btn btn--ghost">Cancel</button>
+      <button type="button" id="capital-save" class="btn btn--primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="day-dialog" class="dialog-overlay hidden">
+  <div class="dialog dialog--wide" role="dialog" aria-modal="true" aria-labelledby="day-dialog-title">
+    <div class="dialog__header">
+      <div>
+        <h3 id="day-dialog-title">&nbsp;</h3>
+        <p id="day-dialog-summary" class="dialog__subtitle"></p>
+      </div>
+      <button type="button" id="day-dialog-close" class="dialog__close" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="chart-block">
+      <h3>P&amp;L Through the Day</h3>
+      <div id="day-chart" class="chart-container"></div>
+    </div>
+
+    <div class="chart-block" id="day-gainloss-block">
+      <h3>Average Win vs. Average Loss</h3>
+      <div id="day-gainloss-chart" class="chart-container"></div>
+    </div>
+
+    <div id="day-trades-list" class="day-trades-list"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}?v=break-even-stats"></script>
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/stats.js') }}?v=hide-general-growth"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}?v=break-even-stats"></script>
+{% endblock %}

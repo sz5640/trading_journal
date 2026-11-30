@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Trading Journal{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="app-nav">
+  <div class="app-nav__brand">
+    <span class="app-nav__mark">&#9650;</span> Trading Journal
+  </div>
+  <nav class="app-nav__links">
+    <a href="{{ url_for('home') }}" class="{{ 'is-active' if active_page == 'home' else '' }}">Home</a>
+    <a href="{{ url_for('trades_page') }}" class="{{ 'is-active' if active_page == 'trades' else '' }}">Trades</a>
+    <a href="{{ url_for('transactions_page') }}" class="{{ 'is-active' if active_page == 'transactions' else '' }}">Transactions</a>
+  </nav>
+  <div class="account-switcher">
+    <select id="account-select" aria-label="Active account"></select>
+    <button type="button" id="manage-accounts-btn" class="btn btn--ghost">Accounts</button>
+  </div>
+</header>
+<main class="app-main">
+{% block content %}{% endblock %}
+</main>
+<div id="accounts-dialog" class="dialog-overlay hidden">
+  <div class="dialog dialog--accounts" role="dialog" aria-modal="true" aria-labelledby="accounts-title">
+    <div class="dialog__header">
+      <h3 id="accounts-title">Accounts</h3>
+      <button type="button" id="accounts-close" class="dialog__close" aria-label="Close">&times;</button>
+    </div>
+    <div id="accounts-list" class="accounts-list"></div>
+    <div class="account-add">
+      <input type="text" id="account-name" placeholder="Account name">
+      <input type="number" id="account-capital" min="0.01" step="0.01" value="1000" placeholder="Starting capital">
+      <button type="button" id="account-add" class="btn btn--primary">Add</button>
+    </div>
+    <p id="accounts-error" class="form-errors hidden"></p>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/accounts.js') }}"></script>
+</body>
+</html>
